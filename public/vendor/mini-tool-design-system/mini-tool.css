@@ -3,6 +3,10 @@
 
   --mt-font-sans: "Segoe UI", "Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --mt-font-mono: "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mt-control-font-size: 13px;
+  --mt-control-line-height: 1.45;
+  --mt-control-padding-block: 8px;
+  --mt-control-padding-inline: 12px;
   --mt-line-height: 1.45;
   --mt-line-height-readable: 1.7;
 
@@ -137,6 +141,10 @@ pre {
   background: var(--mt-color-surface);
   color: var(--mt-color-text);
   font: inherit;
+  font-size: var(--mt-control-font-size);
+  line-height: var(--mt-control-line-height);
+  padding: var(--mt-control-padding-block) var(--mt-control-padding-inline);
+  box-sizing: border-box;
 }
 
 .mt-input {
@@ -384,13 +392,63 @@ pre {
   text-align: right;
 }
 
-/* Geometry is SVG-based; summary remains the browser's native disclosure. */
-summary {display:flex;align-items:center;gap:.5em;list-style:none;cursor:pointer;}
-summary::marker {content:"";}
-summary::-webkit-details-marker {display:none;}
+/* Keep native markers until the optional enhancer has supplied an SVG icon. */
+summary {cursor:pointer;}
+summary:has(> .mt-disclosure-icon) {display:flex;align-items:center;gap:.5em;list-style:none;}
+summary:has(> .mt-disclosure-icon)::marker {content:"";}
+summary:has(> .mt-disclosure-icon)::-webkit-details-marker {display:none;}
+/* Opt-in content disclosure; surrounding layout spacing remains app-owned. */
+.mt-disclosure > summary {min-height:36px;padding-block:var(--mt-control-padding-block);border-radius:var(--mt-radius-compact);}
+.mt-disclosure > summary:hover {color:var(--mt-color-primary-hover);background:var(--mt-color-surface-alt);}
+.mt-disclosure > summary:focus-visible {outline:2px solid var(--mt-color-primary);outline-offset:2px;}
 .mt-summary-label {min-width:0;overflow-wrap:anywhere;}
 .mt-disclosure-icon {display:block;flex:none;width:1.15em;height:1.15em;color:var(--mt-color-primary-hover);overflow:visible;}
 .mt-disclosure-icon circle {fill:none;stroke:currentColor;stroke-width:1.25;}
 .mt-disclosure-triangle {fill:currentColor;transform-origin:12px 12px;transition:transform 140ms ease;}
 details[open] > summary > .mt-disclosure-icon > .mt-disclosure-triangle {transform:rotate(90deg);}
 @media(prefers-reduced-motion:reduce){.mt-disclosure-triangle {transition:none;}}
+
+/* Opt-in record rows. Apps own layout, state, semantics and key bindings. */
+.mt-list-row {
+  border: 0;
+  border-bottom: 1px solid var(--mt-color-line);
+  border-radius: 0;
+  background: var(--mt-color-surface);
+  color: inherit;
+  box-shadow: none;
+}
+.mt-list-row:hover { background: var(--mt-color-surface-alt); }
+.mt-list-row[data-checked="true"] { background: var(--mt-color-purple-wash); }
+.mt-list-row[data-active="true"] {
+  background: var(--mt-color-primary-soft);
+  box-shadow: inset 3px 0 var(--mt-color-primary);
+}
+.mt-list-row[data-active="true"][data-checked="true"] { background: var(--mt-color-purple-soft); }
+.mt-list-row:focus-visible,
+.mt-list-row:has(> .mt-list-row-body:focus-visible) {
+  outline: 2px solid var(--mt-color-primary);
+  outline-offset: -2px;
+}
+.mt-list-row > .mt-list-row-body:focus-visible { outline: 0; }
+
+/* Locale choices are a compact menu anchored by preferences.js to its trigger. */
+.mt-locale-menu {
+  position:fixed;z-index:1000;box-sizing:border-box;min-width:144px;
+  max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;
+  padding:4px;border:var(--mt-border-width) solid var(--mt-color-line);
+  border-radius:var(--mt-radius-control);background:var(--mt-color-surface);
+  color:var(--mt-color-text);box-shadow:var(--mt-shadow-modal);
+}
+.mt-locale-menu[hidden] {display:none;}
+.mt-locale-menu > button {
+  display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;
+  border:0;border-radius:var(--mt-radius-compact);background:transparent;color:inherit;
+  padding:var(--mt-control-padding-block) var(--mt-control-padding-inline);
+  font:inherit;font-size:var(--mt-control-font-size);line-height:var(--mt-control-line-height);
+  text-align:start;cursor:pointer;
+}
+.mt-locale-menu > button:hover,.mt-locale-menu > button:focus-visible {
+  background:var(--mt-color-primary-soft);color:var(--mt-color-primary-hover);
+}
+.mt-locale-menu > button:focus-visible {outline:2px solid var(--mt-color-primary);outline-offset:-2px;}
+.mt-locale-choice-mark {flex:none;width:1em;color:var(--mt-color-primary-hover);}
