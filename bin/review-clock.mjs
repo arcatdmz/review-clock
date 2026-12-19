@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { renderHelp, message as terminalMessage } from "./mini-terminal.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distRoot = path.join(root, "dist");
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log("Usage: review-clock [--host 127.0.0.1] [--port 9882]");
+  console.log(renderHelp("review-clock", "レビュー用タイマーを起動", "--port 9882", "Usage: review-clock [--host 127.0.0.1] [--port 9882]"));
   process.exit(0);
 }
 
@@ -16,7 +17,7 @@ const host = readOption("--host") ?? "127.0.0.1";
 const port = Number(readOption("--port") ?? "9882");
 
 if (!fs.existsSync(path.join(distRoot, "index.html"))) {
-  console.error("dist/index.html is missing. Run `npm.cmd run build` in review-clock first.");
+  console.error(terminalMessage("error", "dist/index.html is missing. Run `npm.cmd run build` in review-clock first."));
   process.exit(1);
 }
 
@@ -29,7 +30,7 @@ const server = http.createServer((request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Review Clock: http://${host}:${port}/`);
+  console.log(terminalMessage("ready", `Review Clock: http://${host}:${port}/`));
 });
 
 function readOption(name) {
